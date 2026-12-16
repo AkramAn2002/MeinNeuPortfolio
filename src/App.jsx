@@ -1,5 +1,5 @@
 import React from "react";
-import { About, Contact, Footer, Hero, Projects, Skills } from "./pages";
+import { About, Certifications, Contact, Footer, Hero, Projects, Skills } from "./pages";
 import Timeline from "./pages/Timeline";
 import { Navbar } from "./components";
 const App = () => {
@@ -10,6 +10,7 @@ const App = () => {
       <About />
       <Timeline />
       <Skills />
+      <Certifications />
       <Projects />
       <Contact />
       <Footer />

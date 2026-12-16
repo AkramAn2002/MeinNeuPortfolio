@@ -9,3 +9,63 @@ body {
   background: #0b0b0b;
   color: white;
 }
+
+/* ── Projects: moving 3D grid floor ── */
+.projects-floor {
+  perspective: 520px;
+  overflow: hidden;
+  mask-image: linear-gradient(to top, black 10%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to top, black 10%, transparent 90%);
+}
+
+.projects-floor-grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -10%;
+  height: 220%;
+  transform-origin: 50% 100%;
+  transform: rotateX(68deg);
+  background-image:
+    linear-gradient(rgba(139, 30, 63, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 30, 63, 0.35) 1px, transparent 1px);
+  background-size: 64px 64px;
+  animation: projects-floor-move 3.5s linear infinite;
+}
+
+@keyframes projects-floor-move {
+  to {
+    background-position: 0 64px;
+  }
+}
+
+/* ── Certifications: holographic sheen ── */
+.cert-holo {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(248, 152, 32, 0.12) 35%,
+    rgba(230, 74, 117, 0.14) 45%,
+    rgba(120, 160, 255, 0.1) 55%,
+    transparent 70%
+  );
+  background-size: 250% 250%;
+  animation: cert-holo-move 6s ease-in-out infinite;
+}
+
+@keyframes cert-holo-move {
+  0%,
+  100% {
+    background-position: 100% 0%;
+  }
+  50% {
+    background-position: 0% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-floor-grid,
+  .cert-holo {
+    animation: none;
+  }
+}

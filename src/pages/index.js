@@ -5,3 +5,4 @@ export { default as Projects } from "./Projects";
 export { default as Contact } from "./Contact";
 export { default as Footer } from "./Footer";
 export { default as Timeline } from "./Timeline";
+export { default as Certifications } from "./Certifications";

@@ -12,6 +12,31 @@ import {
 } from "react-icons/fa";
 
 const ACCENT = "#8b1e3f";
+const CONTACT_EMAIL = "aanou.akram@gmail.com";
+
+// EmailJS keys come from environment variables (.env.local locally, Vercel
+// "Environment Variables" in production). See .env.example.
+const EMAILJS = {
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+};
+const emailjsReady = Boolean(EMAILJS.serviceId && EMAILJS.templateId && EMAILJS.publicKey);
+
+const emptyValues = {
+  user_name: "",
+  user_email: "",
+  user_phone: "",
+  subject: "",
+  message: "",
+};
+
+// Fallback when EmailJS is not configured or fails: open the visitor's email app
+// with the message already written.
+const openMailClient = (v) => {
+  const body = `${v.message}\n\n— ${v.user_name}\n${v.user_email}${v.user_phone ? `\n${v.user_phone}` : ""}`;
+  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(v.subject || "Portfolio contact")}&body=${encodeURIComponent(body)}`;
+};
 
 const fields = [
   { name: "user_name", label: "Full Name", icon: FaUser, type: "text" },
@@ -21,7 +46,7 @@ const fields = [
     icon: FaEnvelope,
     type: "email",
   },
-  { name: "user_phone", label: "Phone Number", icon: FaPhone, type: "tel" },
+  { name: "user_phone", label: "Phone Number (optional)", icon: FaPhone, type: "tel", required: false },
   { name: "subject", label: "Subject", icon: FaRegAddressCard, type: "text" },
 ];
 
@@ -69,7 +94,7 @@ const Field = ({ field, value, onChange }) => {
           type={field.type}
           name={field.name}
           value={value}
-          required
+          required={field.required !== false}
           onChange={onChange}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -98,42 +123,37 @@ const Field = ({ field, value, onChange }) => {
 
 const ContactPage = () => {
   const form = useRef();
-  const [values, setValues] = useState({
-    user_name: "",
-    user_email: "",
-    user_phone: "",
-    subject: "",
-    message: "",
-  });
-  const [status, setStatus] = useState(null); // "success" | "error" | null
+  const [values, setValues] = useState(emptyValues);
+  const [status, setStatus] = useState(null); // "success" | "fallback" | "error" | null
   const [sending, setSending] = useState(false);
   const [msgFocused, setMsgFocused] = useState(false);
 
   const handleChange = (name) => (e) =>
     setValues((v) => ({ ...v, [name]: e.target.value }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setStatus(null);
+
+    if (!emailjsReady) {
+      openMailClient(values);
+      setStatus("fallback");
+      return;
+    }
+
     setSending(true);
-
-    emailjs
-      .sendForm("xxxxx", "xxxxx", form.current, { publicKey: "xxxxx" })
-      .then(() => {
-        setStatus("success");
-
-        setValues({
-          user_name: "",
-          user_email: "",
-          user_phone: "",
-          subject: "",
-          message: "",
-        });
-      })
-      .catch((err) => {
-        console.log("EmailJS ERROR:", err);
-        setStatus("error");
-      })
-      .finally(() => setSending(false));
+    try {
+      await emailjs.sendForm(EMAILJS.serviceId, EMAILJS.templateId, form.current, {
+        publicKey: EMAILJS.publicKey,
+      });
+      setStatus("success");
+      setValues(emptyValues);
+    } catch (err) {
+      console.error("EmailJS error:", err);
+      setStatus("error");
+    } finally {
+      setSending(false);
+    }
   };
 
   const containerVariants = {
@@ -390,16 +410,25 @@ const ContactPage = () => {
                     className="text-[13px] font-medium px-4 py-2.5 rounded-xl"
                     style={{
                       background:
-                        status === "success"
+                        status !== "error"
                           ? "rgba(34,197,94,0.08)"
                           : "rgba(239,68,68,0.08)",
-                      border: `1px solid ${status === "success" ? "rgba(34,197,94,0.2)" : "rgba(239,68,68,0.2)"}`,
-                      color: status === "success" ? "#4ade80" : "#f87171",
+                      border: `1px solid ${status !== "error" ? "rgba(34,197,94,0.2)" : "rgba(239,68,68,0.2)"}`,
+                      color: status !== "error" ? "#4ade80" : "#f87171",
                     }}
                   >
-                    {status === "success"
-                      ? "Message sent. I'll get back to you soon."
-                      : "Sending failed. Email me directly at aanou.akram@gmail.com."}
+                    {status === "success" && "Message sent. I'll get back to you soon."}
+                    {status === "fallback" &&
+                      "Your email app opened with the message ready — just press send."}
+                    {status === "error" && (
+                      <>
+                        Sending failed.{" "}
+                        <button type="button" className="underline" onClick={() => openMailClient(values)}>
+                          Send it from your email app
+                        </button>{" "}
+                        or write to {CONTACT_EMAIL}.
+                      </>
+                    )}
                   </motion.div>
                 )}
 

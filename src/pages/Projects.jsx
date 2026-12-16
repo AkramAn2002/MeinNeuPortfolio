@@ -1,212 +1,155 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import ProjectCard3D from "../components/ProjectCard3D";
+import { useCallback, useMemo, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { FaGithub } from "react-icons/fa";
 import { projects } from "../data/projectsdata";
+import { useMotionPrefs } from "../hooks/useMotionPrefs";
+import FeaturedProject from "../components/projects/FeaturedProject";
+import ProjectCard from "../components/projects/ProjectCard";
+import ProjectModal from "../components/projects/ProjectModal";
 
-const mod = (n, m) => ((n % m) + m) % m;
-const AUTO_PLAY_MS = 4000;
-
-// Design size of the 3D stage. Everything is scaled down from here so the
-// card transforms inside ProjectCard3D never need to change.
-const STAGE_W = 1100;
-const STAGE_H = 680;
+const ACCENT = "#8b1e3f";
+const ALL = "All";
 
 const Projects = () => {
-  const [current, setCurrent] = useState(0);
-  const [active, setActive] = useState(null);
-  const [paused, setPaused] = useState(false);
-  const [scale, setScale] = useState(1);
-  const timerRef = useRef(null);
-  const wrapRef = useRef(null);
-  const touchX = useRef(null);
+  const { canTilt, reduced } = useMotionPrefs();
+  const [filter, setFilter] = useState(ALL);
+  const [opened, setOpened] = useState(null);
+  const close = useCallback(() => setOpened(null), []);
 
-  // Scale the whole stage to fit the available width
-  useEffect(() => {
-    const calc = () => {
-      const available = wrapRef.current?.clientWidth || window.innerWidth;
-      setScale(Math.max(0.4, Math.min(1, available / STAGE_W)));
-    };
-
-    calc();
-    window.addEventListener("resize", calc);
-    window.addEventListener("orientationchange", calc);
-    return () => {
-      window.removeEventListener("resize", calc);
-      window.removeEventListener("orientationchange", calc);
-    };
-  }, []);
-
-  const next = useCallback(() => {
-    setActive(null);
-    setCurrent((c) => mod(c + 1, projects.length));
-  }, []);
-
-  const prev = useCallback(() => {
-    setActive(null);
-    setCurrent((c) => mod(c - 1, projects.length));
-  }, []);
-
-  const goTo = (i) => {
-    setActive(null);
-    setCurrent(i);
-  };
-
-  useEffect(() => {
-    if (paused) return;
-    timerRef.current = setInterval(next, AUTO_PLAY_MS);
-    return () => clearInterval(timerRef.current);
-  }, [paused, next]);
-
-  useEffect(() => {
-    const h = (e) => {
-      if (e.key === "ArrowRight") next();
-      if (e.key === "ArrowLeft") prev();
-    };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [next, prev]);
-
-  const getOffset = (index) => {
-    let off = index - current;
-    if (off > projects.length / 2) off -= projects.length;
-    if (off < -projects.length / 2) off += projects.length;
-    return off;
-  };
-
-  const handleCardClick = (index) => {
-    if (index !== current) goTo(index);
-    else setActive(active === index ? null : index);
-  };
-
-  // Touch swipe (mobile replacement for the arrows)
-  const onTouchStart = (e) => {
-    setPaused(true);
-    touchX.current = e.touches[0].clientX;
-  };
-
-  const onTouchEnd = (e) => {
-    if (touchX.current === null) return;
-    const delta = e.changedTouches[0].clientX - touchX.current;
-    if (Math.abs(delta) > 50) (delta < 0 ? next : prev)();
-    touchX.current = null;
-    setPaused(false);
-  };
+  const categories = useMemo(
+    () => [ALL, ...new Set(projects.flatMap((p) => p.categories))],
+    [],
+  );
+  const matches = (p) => filter === ALL || p.categories.includes(filter);
+  const featured = projects.find((p) => p.featured);
+  const showFeatured = featured && matches(featured);
+  const others = projects.filter((p) => !p.featured && matches(p));
 
   return (
-    <section
-      id="projects"
-      className="w-full px-5 sm:px-8 lg:px-20 py-20 sm:py-28 lg:py-32 overflow-hidden"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <h2 className="text-3xl sm:text-5xl font-bold text-center mb-14 sm:mb-20 lg:mb-24 text-[#8b1e3f]">
-        Projects
-      </h2>
-
-      {/* ── Carousel stage ── */}
-      <div ref={wrapRef} className="relative mx-auto w-full max-w-[1100px]">
-        {/* Outer box collapses to the scaled height so it never leaves a gap */}
+    <section id="projects" className="relative w-full overflow-hidden px-5 py-20 sm:px-8 sm:py-28 lg:px-20 lg:py-32">
+      {/* ── Background: glow + moving 3D grid floor ── */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
         <div
-          className="relative mx-auto select-none"
-          style={{ height: STAGE_H * scale, touchAction: "pan-y" }}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
+          className="absolute left-1/2 top-[8%] h-[min(720px,150vw)] w-[min(720px,150vw)] -translate-x-1/2 rounded-full blur-[120px]"
+          style={{ background: `${ACCENT}22` }}
+        />
+        <div className="projects-floor absolute inset-x-0 bottom-0 h-[55%]">
+          <div className="projects-floor-grid" />
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-6xl">
+        {/* ── Header ── */}
+        <motion.div
+          initial={reduced ? false : { opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease: [0.25, 1, 0.3, 1] }}
+          className="mb-12 flex flex-col gap-8 sm:mb-16 lg:mb-20 lg:flex-row lg:items-end lg:justify-between"
         >
-          {/* Fixed-size stage, scaled into place */}
-          <div
-            className="absolute left-1/2 top-0"
-            style={{
-              width: STAGE_W,
-              height: STAGE_H,
-              marginLeft: -STAGE_W / 2,
-              transform: `scale(${scale})`,
-              transformOrigin: "top center",
-              perspective: "1600px",
-              perspectiveOrigin: "50% 55%",
-            }}
-          >
-            <div
-              className="absolute inset-0"
-              style={{ transformStyle: "preserve-3d" }}
+          <div>
+            <div className="mb-4 flex items-center gap-3">
+              <div className="h-px w-8 sm:w-10" style={{ background: ACCENT }} />
+              <span className="text-[10px] font-semibold uppercase tracking-[4px] sm:text-[11px] sm:tracking-[5px]" style={{ color: ACCENT }}>
+                Selected work · {String(projects.length).padStart(2, "0")}
+              </span>
+            </div>
+            <h2
+              className="leading-none"
+              style={{ fontSize: "clamp(2.75rem, 10vw, 6rem)", fontWeight: 300, letterSpacing: "-0.04em" }}
             >
-              {projects.map((project, index) => (
-                <ProjectCard3D
-                  key={index}
+              <span className="block text-white/95">My</span>
+              <span
+                className="mt-1 block"
+                style={{ color: "transparent", WebkitTextStroke: "1px rgba(139,30,63,0.9)", fontWeight: 500, letterSpacing: "-0.02em" }}
+              >
+                PROJECTS
+              </span>
+            </h2>
+          </div>
+
+          {/* Filters */}
+          <LayoutGroup id="project-filters">
+            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter projects">
+              {categories.map((cat) => {
+                const active = cat === filter;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(cat)}
+                    className={`relative flex-shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold tracking-wide transition-colors duration-300 ${
+                      active ? "text-white" : "text-white/45 hover:text-white/80"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="filter-pill"
+                        className="absolute inset-0 rounded-full"
+                        style={{ background: `linear-gradient(135deg, ${ACCENT}, #5e1229)`, boxShadow: `0 6px 24px ${ACCENT}55` }}
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    {!active && <span className="absolute inset-0 rounded-full border border-white/10" />}
+                    <span className="relative">{cat}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
+        </motion.div>
+
+        {/* ── Featured ── */}
+        <AnimatePresence mode="wait">
+          {showFeatured && (
+            <motion.div
+              key="featured"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              className="mb-20 sm:mb-28"
+            >
+              <FeaturedProject project={featured} canTilt={canTilt} reduced={reduced} onOpen={setOpened} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── Grid ── */}
+        {others.length > 0 && (
+          <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+            <AnimatePresence mode="popLayout">
+              {others.map((project, i) => (
+                <ProjectCard
+                  key={project.id}
                   project={project}
-                  isActive={active === index}
-                  carouselOffset={getOffset(index)}
-                  onClick={() => handleCardClick(index)}
+                  index={i}
+                  canTilt={canTilt}
+                  reduced={reduced}
+                  onOpen={setOpened}
                 />
               ))}
-            </div>
-          </div>
+            </AnimatePresence>
+          </motion.div>
+        )}
+
+        {/* ── More on GitHub ── */}
+        <div className="mt-14 flex justify-center sm:mt-20">
+          <a
+            href="https://github.com/AkramAn2002"
+            target="_blank"
+            rel="noreferrer"
+            className="group inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.02] px-6 py-3 text-[13px] font-medium text-white/60 transition-all duration-300 hover:border-[#8b1e3f] hover:text-white"
+          >
+            <FaGithub size={16} />
+            More projects on GitHub
+            <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+          </a>
         </div>
-
-        {/* Previous — hidden on touch-sized screens, swipe instead */}
-        <button
-          onClick={prev}
-          className="hidden sm:flex absolute left-0 lg:left-2 top-1/2 -translate-y-1/2 z-30
-                     w-10 h-10 lg:w-12 lg:h-12 rounded-full
-                     border border-white/10 bg-black/50 backdrop-blur-sm
-                     items-center justify-center
-                     text-white/50 hover:text-white hover:border-[#8b1e3f]/60
-                     transition-all duration-200"
-          aria-label="Previous project"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-
-        {/* Next */}
-        <button
-          onClick={next}
-          className="hidden sm:flex absolute right-0 lg:right-2 top-1/2 -translate-y-1/2 z-30
-                     w-10 h-10 lg:w-12 lg:h-12 rounded-full
-                     border border-white/10 bg-black/50 backdrop-blur-sm
-                     items-center justify-center
-                     text-white/50 hover:text-white hover:border-[#8b1e3f]/60
-                     transition-all duration-200"
-          aria-label="Next project"
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
       </div>
 
-      {/* ── Dots ── */}
-      <div className="flex items-center justify-center gap-2.5 mt-8 sm:mt-10">
-        {projects.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            aria-label={`Go to project ${i + 1}`}
-            className="transition-all duration-300"
-            style={{
-              width: i === current ? 26 : 8,
-              height: 8,
-              borderRadius: 4,
-              background: i === current ? "#8b1e3f" : "rgba(255,255,255,0.2)",
-            }}
-          />
-        ))}
-      </div>
+      <ProjectModal project={opened} onClose={close} />
     </section>
   );
 };

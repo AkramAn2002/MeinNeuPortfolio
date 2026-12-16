@@ -40,4 +40,11 @@ export const timelineData = [
     description:
       "Contributed to payment technologies and enterprise systems while resolving technical issues related to ATM, POS, and transaction platforms.",
   },
+
+  {
+    year: "2026",
+    title: "Oracle Java Certifications",
+    description:
+      "Became Oracle Certified Professional in Java SE 17 (October, 94%) and Java SE 25 (November).",
+  },
 ];
