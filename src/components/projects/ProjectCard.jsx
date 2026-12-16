@@ -49,8 +49,16 @@ const ProjectCard = ({ project, index, canTilt, reduced, onOpen }) => {
               className="h-full w-full object-cover object-top transition-transform duration-[900ms] ease-out group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-            <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white/80 backdrop-blur">
-              {project.year}
+            <span className="absolute right-3 top-3 flex items-center gap-1.5">
+              {project.status && (
+                <span className="flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[10px] font-bold tracking-wider text-black shadow-lg">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-black/70" />
+                  {project.status}
+                </span>
+              )}
+              <span className="rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white/90 backdrop-blur">
+                {project.year}
+              </span>
             </span>
             <span className="absolute bottom-3 left-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[3px] text-white/0 transition-all duration-500 group-hover:text-white/90">
               View project <FiArrowUpRight />

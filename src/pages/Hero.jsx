@@ -59,12 +59,19 @@ function orbitXY(angle, radius) {
   };
 }
 
-// Calculate experience based on start date
-const startDate = new Date("2025-09-01");
-const currentDate = new Date();
-const diffTime = currentDate - startDate;
-const totalYears = diffTime / (1000 * 60 * 60 * 24 * 365);
-const experience = Math.max(1, Math.ceil(totalYears));
+// Full years of experience since joining HPS (1 Sept 2025).
+// Counts only completed years: "1+" until 31 Aug 2027, "2+" from 1 Sept 2027, etc.
+const START = { year: 2025, month: 8, day: 1 }; // month is 0-based (8 = September)
+
+function fullYearsSince({ year, month, day }, now = new Date()) {
+  let years = now.getFullYear() - year;
+  const beforeAnniversary =
+    now.getMonth() < month || (now.getMonth() === month && now.getDate() < day);
+  if (beforeAnniversary) years -= 1;
+  return years;
+}
+
+const experience = Math.max(1, fullYearsSince(START));
 
 /**
  * Returns the orbit layout for the current viewport.

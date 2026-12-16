@@ -55,9 +55,10 @@ const ProjectModal = ({ project, onClose }) => {
               <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-transparent to-transparent" />
             </div>
 
-            <div className="-mt-10 relative px-5 pb-8 sm:px-10 sm:pb-10">
+            <div className="relative px-5 pb-8 pt-6 sm:px-10 sm:pb-10">
               <p className="text-[10px] font-semibold uppercase tracking-[3px]" style={{ color: ACCENT }}>
                 {project.categories.join(" · ")} · {project.year}
+                {project.status && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-black">{project.status}</span>}
               </p>
               <h3 className="mt-2 text-3xl font-bold text-white sm:text-4xl">{project.title}</h3>
               <p className="mt-1 text-[14px] text-white/45">{project.subtitle}</p>
@@ -92,6 +93,9 @@ const ProjectModal = ({ project, onClose }) => {
                 />
               )}
 
+              {project.links.length === 0 && (
+                <p className="mt-8 text-[13px] text-white/45">Source code will be published on GitHub when the first version is ready.</p>
+              )}
               <div className="mt-8 flex flex-wrap gap-3">
                 {project.links.map((link) => (
                   <a

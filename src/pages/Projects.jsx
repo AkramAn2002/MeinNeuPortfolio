@@ -118,7 +118,7 @@ const Projects = () => {
 
         {/* ── Grid ── */}
         {others.length > 0 && (
-          <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+          <motion.div layout className={`grid gap-6 sm:grid-cols-2 lg:gap-7 ${others.length % 2 === 0 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
             <AnimatePresence mode="popLayout">
               {others.map((project, i) => (
                 <ProjectCard

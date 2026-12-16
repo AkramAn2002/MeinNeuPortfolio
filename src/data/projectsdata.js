@@ -1,6 +1,7 @@
 import switchsimDashboard from "../assets/projects/switchsim-dashboard.webp";
 import switchsimDetail from "../assets/projects/switchsim-detail.webp";
-import chatapp from "../assets/projects/chatapp.webp";
+import fraudguard from "../assets/projects/fraudguard-dashboard.webp";
+import reconpay from "../assets/projects/reconpay-dashboard.webp";
 import comfystore from "../assets/projects/comfystore.webp";
 import flightsimulation from "../assets/projects/flightsimulation.webp";
 
@@ -36,19 +37,46 @@ export const projects = [
     ],
   },
   {
-    id: "akan-chat",
-    title: "Akan Chat",
-    subtitle: "Real-time messaging",
-    year: "2024",
-    categories: ["Full-stack", "Backend"],
+    id: "fraudguard",
+    status: "In progress",
+    title: "FraudGuard",
+    subtitle: "Real-time card fraud detection",
+    year: "2026",
+    categories: ["Payments", "Full-stack", "Backend"],
     description:
-      "A real-time chat application designed to enable seamless communication between users.",
+      "A fraud monitoring platform that scores every card transaction in real time and puts suspicious ones in front of an analyst.",
     moreDetails:
-      "The back-end is built using Jakarta EE and Spring Boot, providing efficient management of message exchanges. Asynchronous communication ensures instant messaging without delays.",
-    highlights: ["Instant messaging over WebSockets", "Asynchronous message handling"],
-    stack: ["Spring Boot", "Jakarta EE", "WebSockets", "MySQL"],
-    image: chatapp,
-    links: [{ label: "GitHub", href: "https://github.com/AkramAn2002/ChatApp" }],
+      "Transactions stream in through Kafka (fed by SwitchSim). A rule engine adds weighted points (velocity, risky country, unusual amount, risky MCC) using each card's recent history kept in Redis, and creates an alert from a score of 60. Analysts work the alert queue in React, with an AI copilot (Spring AI) that summarises each case and answers questions in plain language — the final decision always stays human. UI fully designed; backend in development.",
+    highlights: [
+      "Kafka stream scoring with a weighted rule engine",
+      "Card profiles and velocity checks in Redis",
+      "Alert queue, investigations and analyst decisions",
+      "AI copilot: case summaries and natural-language search",
+    ],
+    stack: ["Java 21", "Spring Boot", "Kafka", "Redis", "PostgreSQL", "Keycloak", "Spring AI", "React"],
+    image: fraudguard,
+    links: [],
+  },
+  {
+    id: "reconpay",
+    status: "In progress",
+    title: "ReconPay",
+    subtitle: "Authorization / clearing reconciliation",
+    year: "2026",
+    categories: ["Payments", "Backend"],
+    description:
+      "A back-office tool that matches each day's card authorizations against Visa BASE II and Mastercard IPM clearing files and flags every discrepancy.",
+    moreDetails:
+      "Nightly Spring Batch jobs import the clearing files, match each line to its authorization by ARN, card, amount and date, and classify what is left: clearing without authorization, authorization without clearing, amount difference or duplicate. Back-office users work the discrepancies in React, export Excel reports, and get help from an AI agent that suggests the likely cause (FX fees, partial refund…) and explains failed batches. UI fully designed; backend in development.",
+    highlights: [
+      "Spring Batch imports of BASE II and IPM files",
+      "Matching rules with FX and partial-refund tolerances",
+      "Discrepancy workflow and Excel exports",
+      "AI agent that explains discrepancies and failed batches",
+    ],
+    stack: ["Java 21", "Spring Boot", "Spring Batch", "PostgreSQL", "Apache POI", "Spring AI", "React"],
+    image: reconpay,
+    links: [],
   },
   {
     id: "comfy-store",
