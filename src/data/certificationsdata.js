@@ -20,6 +20,8 @@ export const certifications = [
     exam: "1Z0-829",
     score: "94%",
     date: "October 2026",
+    verifyUrl:
+      "https://catalog-education.oracle.com/ords/certview/sharebadge?id=DC6FD0BE4B75692DD87A2F47FC24EC69EFCAC8DECE1089D22B0D81E59C0F9286",
     details:
       "Core Java in depth: OOP, generics, collections, streams, concurrency, I/O, JDBC and modules.",
   },
