@@ -6,6 +6,8 @@ export const certifications = [
     version: "25",
     issuer: "Oracle",
     date: "November 2026",
+    verifyUrl:
+      "https://catalog-education.oracle.com/ords/certview/sharebadge?id=62403D79993222CE3DCB9B494C5B32A9C9664A9745B955A1218A5FF800FB03EE",
     details:
       "Latest Java LTS: records, sealed types, pattern matching, virtual threads, streams and the modern Java API.",
   },

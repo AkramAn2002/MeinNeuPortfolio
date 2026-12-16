@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { FaJava } from "react-icons/fa";
-import { FiAward, FiRotateCw } from "react-icons/fi";
+import { FiAward, FiExternalLink, FiRotateCw } from "react-icons/fi";
+import { QRCodeSVG } from "qrcode.react";
 import TiltCard from "../components/TiltCard";
 import { certifications } from "../data/certificationsdata";
 import { useMotionPrefs } from "../hooks/useMotionPrefs";
@@ -25,12 +26,19 @@ const CertificationCard = ({ cert, index, canTilt, reduced }) => {
       style={{ perspective: 1200 }}
     >
       <TiltCard enabled={canTilt && !flipped} max={12} glare={false} className="rounded-[28px]">
-        <motion.button
-          type="button"
+        <motion.div
+          role="button"
+          tabIndex={0}
           onClick={toggle}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggle();
+            }
+          }}
           aria-pressed={flipped}
           aria-label={`${cert.subtitle} — ${flipped ? "show front" : "show details"}`}
-          className="relative block aspect-[5/4] w-full text-left sm:aspect-[4/3]"
+          className="relative block aspect-[5/4] w-full cursor-pointer text-left outline-none focus-visible:ring-2 focus-visible:ring-[#8b1e3f] rounded-[28px] sm:aspect-[4/3]"
           animate={{ rotateY: flipped ? 180 : 0 }}
           transition={{ duration: reduced ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
           style={{ transformStyle: "preserve-3d" }}
@@ -63,6 +71,7 @@ const CertificationCard = ({ cert, index, canTilt, reduced }) => {
                 </div>
               </div>
 
+              <div className="flex items-end justify-between gap-4">
               <div className="flex items-end gap-3">
                 <span
                   className="leading-none"
@@ -78,6 +87,27 @@ const CertificationCard = ({ cert, index, canTilt, reduced }) => {
                   {cert.version}
                 </span>
                 <span className="mb-3 text-[13px] font-semibold uppercase tracking-[3px] text-white/50">Java SE</span>
+              </div>
+
+              {cert.verifyUrl && (
+                <a
+                  href={cert.verifyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  aria-label={`Verify the ${cert.subtitle} certification on Oracle`}
+                  className="group/qr mb-1 flex flex-shrink-0 flex-col items-center gap-1.5"
+                  style={{ transform: "translateZ(30px)" }}
+                >
+                  <span className="rounded-xl bg-white p-1.5 shadow-lg transition-transform duration-300 group-hover/qr:scale-105">
+                    <QRCodeSVG value={cert.verifyUrl} size={76} level="M" marginSize={0} className="h-[60px] w-[60px] sm:h-[76px] sm:w-[76px]" />
+                  </span>
+                  <span className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[2px] text-white/50 group-hover/qr:text-white sm:text-[10px]">
+                    Verify <FiExternalLink size={10} />
+                  </span>
+                </a>
+              )}
               </div>
 
               <div className="flex items-end justify-between gap-4">
@@ -112,6 +142,20 @@ const CertificationCard = ({ cert, index, canTilt, reduced }) => {
               <p className="mt-3 text-[14px] leading-relaxed text-white/60">{cert.details}</p>
             </div>
 
+            {cert.verifyUrl && (
+              <a
+                href={cert.verifyUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                className="inline-flex w-fit items-center gap-2 rounded-xl border px-3 py-2 text-[12px] font-semibold text-white/85 transition-colors hover:text-white"
+                style={{ borderColor: `${ACCENT}88`, background: `${ACCENT}22` }}
+              >
+                Verify on Oracle CertView <FiExternalLink size={12} />
+              </a>
+            )}
+
             <dl className="grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
               <div>
                 <dt className="text-[10px] uppercase tracking-widest text-white/35">Issued</dt>
@@ -129,7 +173,7 @@ const CertificationCard = ({ cert, index, canTilt, reduced }) => {
               </div>
             </dl>
           </div>
-        </motion.button>
+        </motion.div>
       </TiltCard>
     </motion.div>
   );
